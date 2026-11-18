@@ -122,7 +122,7 @@ local function build(width)
         local range = visible_range()
         local icons = {}
         for _, src in ipairs(sources.list()) do
-            icons[src.name] = src.icon or "•"
+            icons[src.name] = src.icon or "\u{f09df}"
         end
         return view_agenda.build({
             cursor = state.cursor,
@@ -561,7 +561,7 @@ local function nav_band()
     end
     local items = {
         surface.button({
-            name = "‹",
+            name = "\u{f0141}",
             style = "plain",
             run = function()
                 shift_nav(-1)
@@ -573,13 +573,13 @@ local function nav_band()
             run = quick_jump,
         }),
         surface.button({
-            name = "›",
+            name = "\u{f0142}",
             style = "plain",
             run = function()
                 shift_nav(1)
             end,
         }),
-        { type = "separator", text = "●", style = { padding = { 2, 2 }, hl = "LvimUiPeekFilterSep" } },
+        { type = "separator", text = "\u{f09de}", style = { padding = { 2, 2 }, hl = "LvimUiPeekFilterSep" } },
         surface.button({
             name = "today",
             style = "plain",

@@ -130,7 +130,7 @@ function M.month_block(y, m, ctx)
             local group, mark = cell_group(cell, ctx)
             local markch = " "
             if mark and not cell.other then
-                markch = compact and "•" or mark.mark
+                markch = compact and "\u{f09df}" or mark.mark
             end
             local text
             if compact then

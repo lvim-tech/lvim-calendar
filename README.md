@@ -118,7 +118,7 @@ require("lvim-calendar").register_source({
                 time = "09:30",
                 file = "~/notes/2026-07-06.md",
                 line = 12,
-                mark = "•", -- optional per-entry mark override
+                mark = "󰧟", -- optional per-entry mark override
                 hl = nil, -- optional per-entry highlight override
             },
         }
@@ -213,7 +213,7 @@ require("lvim-calendar").setup({
         title = "󰃭", -- panel border-title glyph
         holidays = "", -- built-in holidays source lead icon
         dates = "󰃶", -- built-in dates source lead icon
-        mark = "•", -- default day-cell mark for a decorated day
+        mark = "󰧟", -- default day-cell mark for a decorated day
     },
 })
 ```
@@ -245,3 +245,11 @@ sync) and overwritable by a colorscheme:
 
 Reports the lvim-ui / lvim-utils base, verifies every configured glyph is single-width, and lists
 each registered source with its cache state (months cached, generation).
+
+## Icons
+
+Every icon this plugin draws is a Nerd Font glyph. When [lvim-icons](https://github.com/lvim-tech/lvim-icons)
+runs in `mode = "material"` and the terminal shows kitty unicode placeholders, the plugin's own UI glyphs are
+drawn as images of those same glyphs, in their own colours and with their columns kept; in `nerd` and `mix`
+they stay text. There is nothing to set here: the mode is lvim-icons' (`lvim-utils.icons.ui_text` does the
+work).

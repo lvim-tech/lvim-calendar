@@ -137,6 +137,6 @@ return {
         holidays = "",
         dates = "󰃶",
         org_diary = "󰠮",
-        mark = "•",
+        mark = "\u{f09df}",
     },
 }

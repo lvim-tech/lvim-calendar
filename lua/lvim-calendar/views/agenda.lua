@@ -12,6 +12,48 @@ local highlights = require("lvim-calendar.highlights")
 
 local M = {}
 
+--- A UI glyph as lvim-icons draws it. In "material" mode the glyph becomes its image cells (2 cells) and
+--- `img_hl` the group to paint exactly those bytes with — its fg IS the image id, so `group` must not cover
+--- them; `on_bg` keeps `group`'s tinted background under the image. A glyph without an image comes back
+--- one blank wider (still 2 cells) and img_hl nil. In every other mode: the glyph untouched, img_hl nil.
+---@param glyph string
+---@param group string
+---@return string text, string? img_hl
+local function icon_cells(glyph, group)
+    local ok, iconlib = pcall(require, "lvim-utils.icons")
+    if not (ok and iconlib.ui_text) then
+        return glyph, nil
+    end
+    local t, h, img = iconlib.ui_text(glyph, group)
+    if not img then
+        return t or glyph, nil
+    end
+    return t, iconlib.on_bg({ image = true, hl = h }, group) or h
+end
+
+--- The spans of `before .. glyph .. after`, all in `group`: one span as before, or — when the glyph is an
+--- image — the image cells split into a span of their own painted with the image group.
+---@param glyph string
+---@param group string
+---@param before string
+---@param after string
+---@return LvimCalendarSpan[] spans
+local function icon_spans(glyph, group, before, after)
+    local t, img_hl = icon_cells(glyph, group)
+    if not img_hl then
+        return { { text = before .. t .. after, hl = group } }
+    end
+    local out = {}
+    if before ~= "" then
+        out[#out + 1] = { text = before, hl = group }
+    end
+    out[#out + 1] = { text = t, hl = img_hl }
+    if after ~= "" then
+        out[#out + 1] = { text = after, hl = group }
+    end
+    return out
+end
+
 ---@class LvimCalendarAgendaItem
 ---@field row integer               1-based row of the entry inside the built block
 ---@field entry LvimCalendarEntry
@@ -63,7 +105,8 @@ function M.build(ctx, width)
     -- still opens as a usable panel
     local natural = 44
     local function entry_cells(e)
-        local icon = ctx.icons[e.source or ""] or "•"
+        -- the icon as drawn: an lvim-icons image is 2 cells, not the glyph's 1
+        local icon = icon_cells(ctx.icons[e.source or ""] or "\u{f09df}", highlights.lead_group(e.source or ""))
         -- lead box (1 + icon + 1) + time (6) + title + trailing pad
         return 2 + vim.fn.strdisplaywidth(icon) + 7 + vim.fn.strdisplaywidth(e.title or "") + 2
     end
@@ -91,10 +134,9 @@ function M.build(ctx, width)
             if model.cmp(date, ctx.today) == 0 then
                 label = label .. "  — today"
             end
-            rows[#rows + 1] = {
-                { text = "󰅂 ", hl = "LvimCalendarAgendaHeader" },
-                { text = label, hl = "LvimCalendarAgendaHeader" },
-            }
+            local header = icon_spans("󰅂", "LvimCalendarAgendaHeader", "", " ")
+            header[#header + 1] = { text = label, hl = "LvimCalendarAgendaHeader" }
+            rows[#rows + 1] = header
             if model.cmp(date, ctx.cursor) == 0 and not cursor_row then
                 cursor_row = #rows
             end
@@ -106,14 +148,16 @@ function M.build(ctx, width)
                 local stripe = (idx % 2 == 1) and "B" or "Y"
                 local body_hl = (idx == ctx.active) and ("LvimCalendarAgendaRowActive" .. stripe)
                     or ("LvimCalendarAgendaRow" .. stripe)
-                local icon = ctx.icons[e.source or ""] or "•"
-                local lead = " " .. icon .. " "
+                local icon = ctx.icons[e.source or ""] or "\u{f09df}"
+                local lead = icon_spans(icon, highlights.lead_group(e.source or ""), " ", " ")
+                local lead_w = 0
+                for _, sp in ipairs(lead) do
+                    lead_w = lead_w + vim.fn.strdisplaywidth(sp.text)
+                end
                 local body = " " .. (e.time and (e.time .. "  ") or string.rep(" ", 7)) .. (e.title or "")
-                local pad = W - vim.fn.strdisplaywidth(lead) - vim.fn.strdisplaywidth(body)
-                rows[#rows + 1] = {
-                    { text = lead, hl = highlights.lead_group(e.source or "") },
-                    { text = body .. string.rep(" ", math.max(0, pad)), hl = body_hl },
-                }
+                local pad = W - lead_w - vim.fn.strdisplaywidth(body)
+                lead[#lead + 1] = { text = body .. string.rep(" ", math.max(0, pad)), hl = body_hl }
+                rows[#rows + 1] = lead
                 items[#items + 1] = { row = #rows, entry = e }
                 if idx == ctx.active then
                     cursor_row = #rows

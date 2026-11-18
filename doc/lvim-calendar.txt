@@ -78,7 +78,7 @@ sources and the |:LvimCalendar| command. The full defaults: >lua
             title = "󰃭",      -- panel border-title glyph
             holidays = "",    -- holidays source lead icon
             dates = "󰃶",      -- dates source lead icon
-            mark = "•",       -- default decorated-day mark
+            mark = "󰧟",       -- default decorated-day mark
         },
     })
 <
