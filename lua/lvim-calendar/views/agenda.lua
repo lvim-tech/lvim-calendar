@@ -1,5 +1,5 @@
 -- lvim-calendar.views.agenda: the date-anchored list (the org-agenda shape) — one section per day
--- over the active span, each section a `➤ Weekday, DD Month YYYY` header plus its entry rows:
+-- over the active span, each section a `󰅂 Weekday, DD Month YYYY` header plus its entry rows:
 -- a source-accent LEAD box (the source icon) + a striped BODY box (time + title) padded to the
 -- full panel width so the tints reach the right edge (the help-window row canon: odd rows blue,
 -- even rows yellow, body 0.2, the ACTIVE row raised to 0.4). Data arrives pre-collected from the
@@ -85,14 +85,14 @@ function M.build(ctx, width)
                 rows[#rows + 1] = { { text = "" } }
             end
             first_section = false
-            -- section header: ➤ Weekday, DD Month YYYY (+ the today / cursor signals)
+            -- section header: 󰅂 Weekday, DD Month YYYY (+ the today / cursor signals)
             local name = model.WEEKDAY_NAMES[model.weekday(date)]
             local label = string.format("%s, %02d %s %d", name, date.d, model.MONTHS[date.m], date.y)
             if model.cmp(date, ctx.today) == 0 then
                 label = label .. "  — today"
             end
             rows[#rows + 1] = {
-                { text = "➤ ", hl = "LvimCalendarAgendaHeader" },
+                { text = "󰅂 ", hl = "LvimCalendarAgendaHeader" },
                 { text = label, hl = "LvimCalendarAgendaHeader" },
             }
             if model.cmp(date, ctx.cursor) == 0 and not cursor_row then
