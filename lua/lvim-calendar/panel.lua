@@ -722,7 +722,8 @@ local function keymaps_spec()
     ---@param key string|string[]
     ---@param fn fun()
     local function add_cell(key, fn)
-        maps[#maps + 1] = { key = key, run = fn, scope = "panel" }
+        -- `moves`: these keys ARE cursor movement (the day cursor), so lvim-ui lets them take `j` / `k`
+        maps[#maps + 1] = { key = key, run = fn, scope = "panel", moves = true }
     end
     add_cell(k.prev_day, function()
         move_cursor(model.shift_days(state.cursor, -1))
