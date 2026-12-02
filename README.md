@@ -43,6 +43,8 @@ vim.pack.add({
 require("lvim-calendar").setup({})
 ```
 
+lvim-pack installs the required plugins by itself (from `lua/lvim-calendar/pack.lua`); with any other manager list them as above.
+
 ## Usage
 
 ```vim
