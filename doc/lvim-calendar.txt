@@ -244,8 +244,8 @@ All fired as |User| autocommands:
 
                                                              *:LvimCalendar*
 :LvimCalendar [view] [layout]
-    Open the calendar. A view token (month|quarter|year|agenda) and/or a
-    layout token (float|area|bottom), in any order; both tab-complete. A
+    Open the calendar. A view token `(month|quarter|year|agenda)` and/or a
+    layout token `(float|area|bottom)`, in any order; both tab-complete. A
     layout given here is sticky for the session; `layout` in setup() is the
     cross-session default. Registered by setup().
 
